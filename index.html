@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="一款视觉惊艳的网页版贪吃蛇游戏，支持用户登录、游戏数据记录与排行榜功能。">
+  <title>🐍 贪吃蛇 — Neon Snake</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- ========== 动态背景光球 ========== -->
+  <div class="bg-orbs">
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-fuchsia"></div>
+  </div>
+
+  <!-- ========== 视图 1：登录/注册 ========== -->
+  <section id="view-auth" class="view active">
+    <div class="glass-panel auth-panel">
+      <h1 class="gradient-text auth-title">🐍 Neon Snake</h1>
+      <p class="auth-subtitle">挑战你的极限，刷新你的记录</p>
+
+      <!-- Tab 切换 -->
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" data-tab="login">登录</button>
+        <button id="tab-register" class="auth-tab" data-tab="register">注册</button>
+      </div>
+
+      <!-- 登录表单 -->
+      <form id="form-login" class="auth-form active">
+        <div class="input-group">
+          <label for="login-username">用户名</label>
+          <input type="text" id="login-username" placeholder="请输入用户名" autocomplete="username" required>
+        </div>
+        <div class="input-group">
+          <label for="login-password">密码</label>
+          <input type="password" id="login-password" placeholder="请输入密码" autocomplete="current-password" required>
+        </div>
+        <button type="submit" id="btn-login" class="neon-btn">登 录</button>
+      </form>
+
+      <!-- 注册表单 -->
+      <form id="form-register" class="auth-form">
+        <div class="input-group">
+          <label for="reg-username">用户名</label>
+          <input type="text" id="reg-username" placeholder="设置用户名" autocomplete="username" required>
+        </div>
+        <div class="input-group">
+          <label for="reg-password">密码</label>
+          <input type="password" id="reg-password" placeholder="设置密码" autocomplete="new-password" required>
+        </div>
+        <div class="input-group">
+          <label for="reg-password-confirm">确认密码</label>
+          <input type="password" id="reg-password-confirm" placeholder="再次输入密码" autocomplete="new-password" required>
+        </div>
+        <button type="submit" id="btn-register" class="neon-btn">注 册</button>
+      </form>
+
+      <!-- 分隔线 -->
+      <div class="auth-divider">
+        <span>或者</span>
+      </div>
+
+      <!-- 游客入口 -->
+      <button id="btn-guest" class="ghost-btn">🎮 游客试玩</button>
+      <p class="guest-hint">游客模式不保存游戏记录</p>
+    </div>
+  </section>
+
+  <!-- ========== 视图 2：游戏主页 ========== -->
+  <section id="view-game" class="view">
+    <div class="game-container">
+      <!-- 顶部导航 -->
+      <nav class="game-nav glass-panel">
+        <div class="nav-left">
+          <span class="nav-user" id="nav-username">用户名</span>
+          <span class="nav-badge guest-badge" id="guest-badge" style="display:none;">游客</span>
+        </div>
+        <div class="nav-center">
+          <div class="score-group">
+            <div class="score-item">
+              <span class="score-label">当前分数</span>
+              <span class="score-value" id="current-score">0</span>
+            </div>
+            <div class="score-divider"></div>
+            <div class="score-item">
+              <span class="score-label">最高分</span>
+              <span class="score-value score-best" id="best-score">0</span>
+            </div>
+          </div>
+        </div>
+        <div class="nav-right">
+          <button id="btn-records" class="icon-btn" title="游戏记录">📊</button>
+          <button id="btn-logout" class="icon-btn" title="退出登录">🚪</button>
+        </div>
+      </nav>
+
+      <!-- 游戏区域 -->
+      <div class="game-area">
+        <div class="canvas-wrapper">
+          <canvas id="game-canvas" width="400" height="400"></canvas>
+
+          <!-- 游戏覆盖层 -->
+          <div id="game-overlay" class="game-overlay">
+            <div class="overlay-content">
+              <h2 class="gradient-text" id="overlay-title">准备开始</h2>
+              <p id="overlay-message">按空格键或点击下方按钮开始游戏</p>
+              <div id="overlay-score-display" class="overlay-score" style="display:none;">
+                <span class="final-score-label">最终得分</span>
+                <span class="final-score-value" id="final-score">0</span>
+              </div>
+              <button id="btn-start" class="neon-btn">开始游戏</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 游戏控制栏 -->
+      <div class="game-controls glass-panel">
+        <div class="controls-left">
+          <button id="btn-pause" class="control-btn" disabled>⏸️ 暂停</button>
+        </div>
+        <div class="controls-center">
+          <!-- 移动端方向键 -->
+          <div class="mobile-controls">
+            <button class="dir-btn dir-up" data-dir="up">▲</button>
+            <div class="dir-row">
+              <button class="dir-btn dir-left" data-dir="left">◀</button>
+              <button class="dir-btn dir-down" data-dir="down">▼</button>
+              <button class="dir-btn dir-right" data-dir="right">▶</button>
+            </div>
+          </div>
+        </div>
+        <div class="controls-right">
+          <label class="speed-label" for="speed-select">速度</label>
+          <select id="speed-select" class="speed-select">
+            <option value="easy">🐢 简单</option>
+            <option value="normal" selected>🐇 普通</option>
+            <option value="hard">🚀 困难</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 视图 3：数据面板 ========== -->
+  <section id="view-data" class="view">
+    <div class="data-container">
+      <!-- 返回按钮 -->
+      <button id="btn-back-game" class="back-btn">← 返回游戏</button>
+
+      <h1 class="gradient-text data-title">📊 游戏数据</h1>
+
+      <!-- 用户信息卡片 -->
+      <div class="stats-grid">
+        <div class="stat-card glass-panel">
+          <div class="stat-icon">👤</div>
+          <div class="stat-info">
+            <span class="stat-label">用户名</span>
+            <span class="stat-value" id="data-username">—</span>
+          </div>
+        </div>
+        <div class="stat-card glass-panel">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-info">
+            <span class="stat-label">最高分</span>
+            <span class="stat-value" id="data-highscore">0</span>
+          </div>
+        </div>
+        <div class="stat-card glass-panel">
+          <div class="stat-icon">🎮</div>
+          <div class="stat-info">
+            <span class="stat-label">总游戏次数</span>
+            <span class="stat-value" id="data-total-games">0</span>
+          </div>
+        </div>
+        <div class="stat-card glass-panel">
+          <div class="stat-icon">📈</div>
+          <div class="stat-info">
+            <span class="stat-label">平均分</span>
+            <span class="stat-value" id="data-avg-score">0</span>
+          </div>
+        </div>
+        <div class="stat-card glass-panel">
+          <div class="stat-icon">📅</div>
+          <div class="stat-info">
+            <span class="stat-label">注册时间</span>
+            <span class="stat-value stat-value-sm" id="data-created">—</span>
+          </div>
+        </div>
+        <div class="stat-card glass-panel">
+          <div class="stat-icon">🕐</div>
+          <div class="stat-info">
+            <span class="stat-label">最近登录</span>
+            <span class="stat-value stat-value-sm" id="data-last-login">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 历史记录表格 -->
+      <div class="glass-panel records-panel">
+        <h2 class="records-title">🕹️ 游戏记录</h2>
+        <div class="table-wrapper">
+          <table class="records-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>分数</th>
+                <th>🍎 食物</th>
+                <th>⏱️ 时长</th>
+                <th>📅 日期</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody">
+              <!-- JS 动态填充 -->
+            </tbody>
+          </table>
+          <p class="no-records" id="no-records" style="display:none;">还没有游戏记录，快去玩一局吧！🎮</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Toast 通知容器 ========== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ========== JS 模块 ========== -->
+  <script src="js/ui.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
